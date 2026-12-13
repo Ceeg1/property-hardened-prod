@@ -1,0 +1,88 @@
+PROPERTY DOCKER STARTER
+
+This is a small local classroom project, with fictional example data.
+It contains React, an Express API, and PostgreSQL. It does not implement
+authentication, editing forms, or sponsor matching.
+
+1. Open Docker Desktop and wait until the engine is running. Use Linux
+   containers if Docker Desktop asks you to choose a container type.
+2. Extract the ZIP in Windows File Explorer (right-click > Extract All).
+3. Copy docker-compose.yml and the api, client, and db folders into:
+   C:\Users\pthomas\property
+   START-HERE.txt can go there too.
+   Do not copy only the Dockerfiles: the application files are also needed.
+4. In your existing terminal, enter:
+
+   cd ~/property
+   ls
+
+   You should see docker-compose.yml, api, client, and db.
+   If they are inside another folder, move into that folder first.
+5. Check the configuration:
+
+   docker compose config --quiet
+
+   No output means this check passed.
+6. Build and start:
+
+   docker compose up --build
+
+   The first run downloads images and installs dependencies. Keep this
+   terminal open. The logs keep appearing while the services run.
+7. Open http://localhost:8080 in a browser. The page should show:
+   API working / Database connected, plus two properties and two sponsors.
+8. In a SECOND terminal in the same folder, check:
+
+   docker compose ps
+
+   db and api should be healthy; client should be running.
+   Open http://localhost:3001/api/health to see the database check directly.
+
+STOP AND RESTART
+Press Ctrl+C in the terminal running the project. Then enter:
+   docker compose down
+Database information remains in the named volume.
+To restart later:
+   docker compose up --build
+Do not add --volumes or -v to the down command unless you intend to erase
+the saved database data.
+
+WHAT THE FILES DO
+docker-compose.yml: starts and connects all three services.
+api/Dockerfile: builds the Express server container.
+client/Dockerfile: builds React, then serves it with Nginx.
+client/nginx.conf: sends browser /api requests to the Express container.
+db/init.sql: creates tables and inserts fictional data on FIRST database
+initialization only. Editing this file does not update an existing volume;
+later database changes need SQL updates or migrations.
+
+CONNECTIONS
+Browser: http://localhost:8080
+API on your computer: http://localhost:3001/api/health
+Client container to API container: http://api:3001
+API container to PostgreSQL: db:5432
+PostgreSQL is not published as a port on your computer.
+Express waits for PostgreSQL's health check; the client waits for the API.
+The filters table contains available filter names; filtering is not yet
+implemented in this minimal starter.
+
+TROUBLESHOOTING
+"no configuration file provided": enter ls and confirm that
+docker-compose.yml is in your current folder.
+"Cannot connect" or "dockerDesktopLinuxEngine": open Docker Desktop,
+wait for its engine, then retry.
+"port is already allocated": another app uses 8080 or 3001. Stop that app
+or change the LEFT port number in docker-compose.yml, then use that new
+port in your browser.
+"docker: command not found": install Docker Desktop and reopen the terminal.
+Other errors: share the last 20-30 lines, or run docker compose logs --tail=30.
+
+LOCAL USE ONLY
+The included database password is an example for this local exercise.
+Published ports are limited to your computer's loopback interface.
+Do not deploy this starter as a public production application.
+
+VALIDATION
+See the accompanying chat response for the checks actually completed.
+Docker is not installed in the generation workspace, so a full container
+build/start and database initialization must be verified on your computer.

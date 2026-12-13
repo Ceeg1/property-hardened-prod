@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: property
+      POSTGRES_USER: property
+      POSTGRES_PASSWORD: classroom_local_only
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U property -d property"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+  api:
+    build: ./api
+    environment:
+      PGHOST: db
+      PGPORT: 5432
+      PGDATABASE: property
+      PGUSER: property
+      PGPASSWORD: classroom_local_only
+    ports:
+      - "127.0.0.1:3001:3001"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3001/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+  client:
+    build: ./client
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

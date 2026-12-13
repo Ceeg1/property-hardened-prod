@@ -1,0 +1,1 @@
+{"name":"property-client","version":"1.0.0","private":true,"scripts":{"build":"esbuild app.jsx --bundle --minify --outfile=dist/app.js && cp index.html dist/index.html"},"dependencies":{"react":"19.2.0","react-dom":"19.2.0"},"devDependencies":{"esbuild":"0.25.12"}}
