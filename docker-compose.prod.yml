@@ -53,7 +53,7 @@ services:
       FRONTEND_URL: ${FRONTEND_URL}
       ADMIN_API_KEY: ${ADMIN_API_KEY}
     ports:
-      - "5000:5000"
+      - "5001:5000"
     networks:
       - prod-net
 
